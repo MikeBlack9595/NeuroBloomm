@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroBloom v3.8</title>
+
+  <style>
+/* === GROSSES LEUCHTENDES LOGO OBEN === */
+.big-glow {
+  width: 380px; /* größerer Schriftzug */
+  max-width: 90%;
+  margin-top: 20px;
+  filter: drop-shadow(0 0 25px #ff007f) drop-shadow(0 0 50px #00ffff);
+  animation: logoPulse 3s infinite alternate;
+}
+
+/* Animation für sanftes Leuchten */
+@keyframes logoPulse {
+  from { filter: drop-shadow(0 0 15px #ff007f) drop-shadow(0 0 20px #00ffff); }
+  to { filter: drop-shadow(0 0 35px #ff007f) drop-shadow(0 0 60px #00ffff); }
+}
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Orbitron', sans-serif; }
+    body {
+      background: url('background.png') center/cover no-repeat;
+      color: #fff;
+      overflow-x: hidden;
+      transition: background 1s ease;
+    }
+
+    /* === INTRO SCREEN === */
+    #intro {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: url('background.png') center/cover no-repeat;
+      z-index: 20; transition: opacity 1s ease;
+    }
+    #intro img.logo.big-glow {
+  width: 380px; /* größerer Schriftzug */
+  max-width: 90%;
+  margin-bottom: 40px;
+  filter: drop-shadow(0 0 25px #ff007f) drop-shadow(0 0 50px #00ffff);
+  animation: logoPulse 3s infinite alternate;
+}
+
+    #intro img.profile {
+      width: 150px; height: 150px; border-radius: 50%;
+      border: 4px solid #ff007f;
+      box-shadow: 0 0 20px #ff007f, 0 0 40px #00ffff inset;
+      animation: pulse 3s infinite alternate;
+      cursor: pointer;
+    }
+    @keyframes pulse {
+      from { box-shadow: 0 0 10px #ff007f; }
+      to { box-shadow: 0 0 40px #00ffff; }
+    }
+    #intro p { margin-top: 30px; text-align: center; line-height: 1.5; width: 80%; max-width: 500px; font-size: 1rem; }
+
+    /* === HUB === */
+    #hub {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      background: rgba(0,0,0,0.8);
+      overflow-y: auto;
+      min-height: 100vh;
+      transition: opacity 0.6s ease;
+    }
+    #hub img.logo.big-glow {
+  width: 420px !important; /* erzwingt die größere Breite */
+  max-width: none !important; /* entfernt Limitierungen */
+  margin-bottom: 40px;
+  filter: drop-shadow(0 0 25px #ff007f) drop-shadow(0 0 50px #00ffff);
+  animation: logoPulse 3s infinite alternate;
+}
+
+    #hub img.profile {
+      width: 120px; height: 120px; border-radius: 50%;
+      border: 3px solid #00ffff; box-shadow: 0 0 15px #00ffff; margin-bottom: 20px;
+    }
+    .quote-box {
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 40px;
+      max-width: 400px;
+      backdrop-filter: blur(8px);
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    h2.section-title {
+      color: #ff007f;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px #ff007f;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 700px;
+      margin-bottom: 50px;
+    }
+
+    .album {
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .album:hover { transform: scale(1.05); }
+    .album img {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #ff007f;
+    }
+    .album p { margin-top: 8px; font-size: 0.9rem; }
+    /* === PLAYER === */
+    #albumView {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      position: relative;
+      padding: 60px 20px;
+      min-height: 100vh;
+      transition: opacity 0.8s ease;
+    }
+
+    .album-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    #albumView img.album-cover {
+      width: 250px;
+      border-radius: 12px;
+      box-shadow: 0 0 25px #ff007f;
+      margin-bottom: 20px;
+      max-width: 80%;
+      height: auto;
+    }
+
+    .album-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 5px; }
+    .album-artist { font-size: 1rem; margin-bottom: 20px; color: #ccc; }
+
+    .album-buttons button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(90deg, #ff007f, #00ffff);
+      box-shadow: 0 0 15px #ff007f;
+      font-weight: bold;
+    }
+
+    .tracklist { width: 100%; max-width: 400px; margin-top: 20px; }
+    .track {
+      margin: 10px 0;
+      padding: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .track:hover { color: #00ffff; }
+
+/* === FAVORITE STARS === */
+.star {
+  cursor: pointer;
+  margin-left: 8px;
+  transition: all 0.3s ease;
+  font-size: 1.1rem;
+}
+.star:hover {
+  color: #ff007f;
+  transform: scale(1.2);
+}
+.star.active {
+  color: #00ffff;
+  text-shadow: 0 0 10px #00ffff, 0 0 25px #00ffff;
+  transform: scale(1.3);
+}
+
+    /* BACK BUTTON */
+    .back-btn {
+      position: absolute;
+      top: 20px; left: 20px;
+      background: rgba(0,0,0,0.6);
+      border: 2px solid #00ffff;
+      color: #00ffff;
+      border-radius: 30px;
+      padding: 8px 16px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #00ffff;
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      background: #00ffff;
+      color: #000;
+      box-shadow: 0 0 20px #00ffff;
+    }
+
+    /* === MINIPLAYER === */
+    #miniPlayer {
+      position: fixed;
+      bottom: 15px; left: 50%;
+      transform: translateX(-50%);
+      width: 90%; max-width: 600px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      box-shadow: 0 0 20px #ff007f;
+      opacity: 0; pointer-events: none;
+      transition: 0.5s ease;
+    }
+    #miniPlayer.active { opacity: 1; pointer-events: auto; }
+    #miniPlayer img { width: 50px; height: 50px; border-radius: 10px; }
+    #miniPlayer .info { flex: 1; margin-left: 15px; }
+    #miniPlayer .title { font-size: 0.9rem; font-weight: bold; }
+    #miniPlayer .artist { font-size: 0.8rem; color: #ccc; }
+    #miniPlayer button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .progress-bar {
+      position: absolute; bottom: 0; left: 0;
+      height: 4px; background: #00ffff;
+      width: 0%; border-radius: 4px;
+      transition: width 0.1s linear;
+    }
+
+    /* === CHRISTMAS THEME === */
+    .christmas-theme {
+      background: linear-gradient(to bottom, #fff8e1, #ffcc80, #d4a017);
+      color: #000 !important;
+    }
+    .christmas-theme .album-title { color: #8b0000; text-shadow: 0 0 15px #ffd699; }
+    .christmas-theme img.album-cover { box-shadow: 0 0 40px gold; }
+    .christmas-theme .track:hover { color: #d40000; }
+    .christmas-theme .back-btn {
+/* === STAR FAVORITE EFFECT === */
+.star {
+  float: right;
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: #888;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+.star.active {
+  color: #ff007f;
+  text-shadow: 0 0 10px #ff007f, 0 0 20px #00ffff;
+}
+      border-color: #b8860b; color: #b8860b; box-shadow: 0 0 15px gold;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="intro">
+    <img src="EE379F12-BE47-424C-80FB-7014388AE459.png" class="logo big-glow" />
+    <img src="profilbild.jpg" class="profile" id="introProfile" />
+    <p>In the dark, the noise becomes light.<br>The world awakens to the sound of ToxicMyc.</p>
+  </div>
+
+  <div id="hub">
+   <img src="EE379F12-BE47-424C-80FB-7014388AE459.png" class="logo big-glow" />
+    <img src="profilbild.jpg" class="profile" />
+    <div class="quote-box">
+      Through pain, I found my voice.<br>
+      Through sound, I found myself.<br>
+      Every note blooms from the broken.<br>
+      This is the world of <b>NeuroBloom</b>.
+    </div>
+
+    <h2 class="section-title">Alben</h2>
+    <div class="grid" id="albumGrid"></div>
+
+    <h2 class="section-title">Singles</h2>
+    <div class="grid" id="singleGrid"></div>
+  </div>
+
+  <div id="albumView"></div>
+
+  <div id="miniPlayer">
+    <img id="miniCover" src="" />
+    <div class="info">
+      <div class="title" id="miniTitle">Title</div>
+      <div class="artist" id="miniArtist">Artist</div>
+    </div>
+    <button id="playPause">⏸</button>
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+<script>
+const intro = document.getElementById('intro');
+const introProfile = document.getElementById('introProfile');
+const hub = document.getElementById('hub');
+const albumView = document.getElementById('albumView');
+
+introProfile.addEventListener('click', () => {
+  intro.style.opacity = '0';
+  setTimeout(() => {
+    intro.style.display = 'none';
+    hub.style.display = 'flex';
+    hub.style.opacity = '1';
+  }, 800);
+});
+
+function findImagePath(base) {
+  const exts = ['.jpg', '.jpeg', '.png'];
+  for (const ext of exts) {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('HEAD', base + ext, false);
+      xhr.send();
+      if (xhr.status === 200) return base + ext;
+    } catch {}
+  }
+  return base + '.jpg';
+}
+
+// === ALBUM DATEN ===
+const albums = {
+  "satanic_child": {
+  title: "Satanic Child (Deluxe Edition)",
+  artist: "ToxicMyc",
+  cover: findImagePath("satanic_child"),
+  tracks: [
+    "Sanctified Hollow – Deluxe Track",
+    "Neon Veins",
+    "Rites Of The Rotten – Deluxe Track",
+    "Nest Of Silence",
+    "Venom Psalms – Deluxe Track",
+    "Unbecoming",
+    "Polished",
+    "Not Made To Bow",
+    "Holy In Hell",
+    "Satanic Child",
+    "Perfect As I Am",
+    "Glass Tongue",
+    "Sorry For Complaining",
+    "Fallen Angel – Bonus Track",
+    "Satanic Child – Deluxe Version"
+  ],
+  links: [
+    "https://www.dropbox.com/scl/fi/v1pyrij9tvszucgwjpcri/1.-Sanctified-Hollow.wav?rlkey=bs00uih6fucqfq70c01p7t75v&st=iawlcjdw&raw=1",
+    "https://www.dropbox.com/scl/fi/rdfyjq8qmejjpmhkd67i3/3.-Neon-Veins.wav?rlkey=gf9ty521y3mzaiiwlrjzd3odw&st=amugw0tz&raw=1",
+    "https://www.dropbox.com/scl/fi/mv00vkt3zds3ymufg428z/3.-Rites-of-the-Rotten.wav?rlkey=hgrva51hfcyhioi9tper3d9a2&st=grwlbq4y&raw=1",
+    "https://www.dropbox.com/scl/fi/1sc1qz0xd2xbcpj9lm0wx/4.-Nest-of-Silence.wav?rlkey=bzc60wtyqqic8nrk6725eckrh&st=12glf7yc&raw=1",
+    "https://www.dropbox.com/scl/fi/sd9o6fxy6fgxtbuv4expl/4.-Venom-Psalms.wav?rlkey=af6cmbs6vo895bq784h2m4won&st=e3m7f6gb&raw=1",
+    "https://www.dropbox.com/scl/fi/lc0e8lyz1nabhpp1dtlfz/5.-Unbecoming.wav?rlkey=s6vlitk3gemfguty0uovaqokc&st=se1j4ucf&raw=1",
+    "https://www.dropbox.com/scl/fi/34cty05tj3n4sb5l4xnp5/7.-Polished.wav?rlkey=e7dik6vmjc4laeavestqzugpo&st=br12db31&raw=1",
+    "https://www.dropbox.com/scl/fi/fd99d7vcnd2z6wboptl78/8.-Not-Made-to-Bow.wav?rlkey=f8tf4loqcokp40834i2zx4urk&st=urulyjks&raw=1",
+    "https://www.dropbox.com/scl/fi/27uwsyc35e4psnv5xsvto/9.-Holy-in-Hell.wav?rlkey=dnqk066ia8p61rj4uer1loezo&st=a70gb6ab&raw=1",
+    "https://www.dropbox.com/scl/fi/ppz89c3sjh67lemp4oj33/10.-Satanic-Child.wav?rlkey=xoo03u4y8eou26o8m22ocgm9u&st=leimr2ph&raw=1",
+    "https://www.dropbox.com/scl/fi/5cmw9mhfbng90sucn8wdi/11.-Perfect-As-I-Am.wav?rlkey=wz7rg0oap7fcambnfe960e352&st=y1459hlm&raw=1",
+    "https://www.dropbox.com/scl/fi/m5zs3k65ud10hq51uidyt/13.-Glass-Tongue.wav?rlkey=nqbjyrba1mhqubj6mr8dzu5d3&st=qnni22kr&raw=1",
+    "https://www.dropbox.com/scl/fi/xzst9t5yci0g4n15jaszt/14.-Sorry-For-Complaining.wav?rlkey=ycx7u8pkgkpk6irc3a8axi35l&st=ulorb1ha&raw=1",
+    "https://www.dropbox.com/scl/fi/656qy90jt6j3fj4e5gnx3/15.-Fallen-Angel-Bonus-Track.wav?rlkey=ru8mjq60z9shmxozcp95q6ldq&st=zy5dtp1d&raw=1",
+    "https://www.dropbox.com/scl/fi/a11d6tjlk9ll88b81escu/16.-Satanic-Child-Deluxe-Version.wav?rlkey=olekw9tsrnv1xp19m35sicu6z&st=4n99vvju&raw=1"
+  ]
+},
+
+"satanic_child_family": {
+  title: "Satanic Child (Family Edition)",
+  artist: "ToxicMyc",
+  cover: findImagePath("Toxicmyc"), // das ist dein Cover
+  tracks: [
+    "If I had to do it Again",
+    "She’s got no Halo",
+    "Offline Sister",
+    "Even through Storms",
+    "Hero without a Cape"
+  ],
+   links: [
+    "https://www.dropbox.com/scl/fi/wjkg512gxob1wtkxo01wg/17.-If-I-Had-To-Do-It-Again-Bonus-Track.wav?rlkey=srfabbdz5w1onbchsiay0knap&st=alziwkgb&raw=1",
+    "https://www.dropbox.com/scl/fi/fy8mskudkjtrpge2osneu/18.-She-s-Got-No-Halo-Bonus-Track.wav?rlkey=8yl2izi8f6wykkxvxckp12qxt&st=ix9fuzkq&raw=1",
+    "https://www.dropbox.com/scl/fi/lxhqbbsf3d2nifwxf16p3/19.-Offline-Sister-Bonus-Track.wav?rlkey=apsltm5o62ozugku25fwxo89z&st=v7pwxo06&raw=1",
+    "https://www.dropbox.com/scl/fi/h3hwr363uyv1v3te5414d/20.-Even-Through-Storms-Bonus-Track.wav?rlkey=h5ddx1lj3vhy0p2t3cgdahuv3&st=7famj5k8&raw=1",
+    "https://www.dropbox.com/scl/fi/5u0fiita5s2bdwaduymo4/21.-Hero-Without-A-Cape-Bonus-Track.wav?rlkey=0cf1jh84ue033f562rmc3dvqy&st=fnzjja8x&raw=1"
+
+  ]
+},
+
+"guillotine": {
+  title: "Guillotine",
+  artist: "ToxicMyc",
+  cover: findImagePath("guillotine"),
+  tracks: [
+    "Mad Hatter",
+    "FRANKENSTEIN",
+    "Antidote",
+    "Gothic Dream",
+    "Guillotine",
+    "Sinphony",
+    "Outlands",
+    "Hakai",
+    "DeathNote",
+    "You Promised",
+    "Marry The Pain",
+    "Love And Blood",
+    "Black Tears",
+    "How Does It Taste"
+  ],
+  links: [
+    "https://www.dropbox.com/scl/fi/fyo7os5gmcz7qxy7azuot/1.-Mad-Hatter.wav?rlkey=fw92ak05wdfq6n8hyae6jixjc&st=gyar2t5e&raw=1",
+    "https://www.dropbox.com/scl/fi/yylc4m7nzcz8ygewv4fc0/2.-FRANKENSTEIN.wav?rlkey=ux485aqyjvr232owlku7xyipw&st=3nzktdtj&raw=1",
+    "https://www.dropbox.com/scl/fi/s32vfq7falvbdbggwtipi/3.-Antidote.wav?rlkey=ritga6t61rvt4g265fjh9bpv9&st=cuf8tq76&raw=1",
+    "https://www.dropbox.com/scl/fi/7dfrjdb2pvnvd6huye49k/4.-Gothic-Dream.wav?rlkey=77ufismvuq5grjwc1zfumzwwy&st=7lwmfds2&raw=1",
+    "https://www.dropbox.com/scl/fi/r914x2b9gnhuhj6oh4c6p/5.-Guillotine.wav?rlkey=zfd9uohf6gsf8mn8av7bl4r60&st=t6k5g2zp&raw=1",
+    "https://www.dropbox.com/scl/fi/32jze2o0pxxxb1judpb0z/6.-Sinphony.wav?rlkey=fdcf0910ub3l31yn6oz2diz6z&st=o1m6y9n1&raw=1",
+    "https://www.dropbox.com/scl/fi/smxez32a3qsqocre112c5/7.-Outlands.wav?rlkey=rzmddxyrz95f8pyn3r4pcwsvc&st=af0q46y6&raw=1",
+    "https://www.dropbox.com/scl/fi/l1g844dzlyc0409htgtzb/8.-Hakai.wav?rlkey=nla5e10pvylvkorpsle52lzev&st=9ki975ow&raw=1",
+    "https://www.dropbox.com/scl/fi/1u7ll9qsgxxgp4ldfhi8d/9.-Death-Note.wav?rlkey=e4nyxzvlp4lh10755c7cawpig&st=v27cfljk&raw=1",
+    "https://www.dropbox.com/scl/fi/6eetso3iknxldyzqi616x/10.-You-Promised.wav?rlkey=3rgi7uddcwliv3x8tn40dheio&st=fvpad8e7&raw=1",
+    "https://www.dropbox.com/scl/fi/5k7v8gft8ne35f5tf7by1/11.-Marry-The-Pain.wav?rlkey=l6mxb63ohsjmq6g352rbvf5wp&st=8qu5v1ld&raw=1",
+    "https://www.dropbox.com/scl/fi/12non9oqdget9a9vjwlr8/12.-Love-And-Blood.wav?rlkey=165poo252mupve6acxqlkqqo2&st=wy43cr1l&raw=1",
+    "https://www.dropbox.com/scl/fi/kzjmjmx2zxd1o4ey1db4h/13.-Black-Tears.wav?rlkey=8yx12thvyar7tqd0lw0dq31jm&st=6n15v50k&raw=1",
+    "https://www.dropbox.com/scl/fi/dm7l42qaw491hbqwvx2fl/14.-How-Does-It-Taste.wav?rlkey=vbk271bf8qeprqjl40cwy05u0&st=6fupa36b&raw=1"
+  ]
+},
+
+  "catboys_lover": {
+  title: "Catboy’s Lover",
+  artist: "ToxicMyc",
+  cover: findImagePath("catboys_lover"),
+  tracks: [
+    "Lights ON",
+    "Addicted to the Feeling",
+    "Notorious Being",
+    "Catboy’s Lover",
+    "We are One",
+    "Wild Type",
+    "Pretty When It Hurts",
+    "Spoiler Alert",
+    "404: Me Not Found",
+    "Eat, Sleep, Anime, Gaming, Repeat (Live)"
+  ],
+  links: [
+    "https://www.dropbox.com/scl/fi/c1zl6d6ubcfkuauwaeq77/1.-Lights-ON.wav?rlkey=k4ou9ubb2bdr45dvn124yxni5&st=sqj41dlj&raw=1",
+    "https://www.dropbox.com/scl/fi/psj33rj65exqmsd4fkcw8/2.-Addicted-to-the-Feeling.wav?rlkey=4hcfs6qzw4y66h1ftr1vm9ydc&st=z8d1z5ab&raw=1",
+    "https://www.dropbox.com/scl/fi/v3g80ulbs3q1anrlpj7z3/3.-Notorious-Being.wav?rlkey=4q3hqi1srunbqlfprni8gfnw6&st=zhsorof2&raw=1",
+    "https://www.dropbox.com/scl/fi/z5li9g6butah20i6k34n1/4.-Catboy-s-Lover.wav?rlkey=rp7tul4b97maf8jnzacidf5fo&st=uo2pz2s7&raw=1",
+    "https://www.dropbox.com/scl/fi/436jhew8cih942pvi9eg2/5.-We-are-One.wav?rlkey=adc5gx6e764hpfqprjt1utyb1&st=aq69svqb&raw=1",
+    "https://www.dropbox.com/scl/fi/6bndvvey0iln5rrcsphhp/6.-Wild-Type.wav?rlkey=7e5bu08uu03coeptxpxjmqqon&st=aacw9vta&raw=1",
+    "https://www.dropbox.com/scl/fi/lo5mp3cgtl7kq6x8y8z23/7.-Pretty-When-It-Hurts.wav?rlkey=hncwii3jqadg10vhzh6ubd0cd&st=pskmqx92&raw=1",
+    "https://www.dropbox.com/scl/fi/oixlpt8bbvmyvdnutnb3e/8.-Spoiler-Alert.wav?rlkey=0m9eom8a60ix60639zpbezjqq&st=h9s2xvk4&raw=1",
+    "https://www.dropbox.com/scl/fi/51ap7ffd451llr1bxz0bb/9.-404_-Me-Not-Found.wav?rlkey=2rsninjviqyuods4reb9xx1nq&st=5nyu023a&raw=1",
+    "https://www.dropbox.com/scl/fi/yzu7qvm77wqhbw1xqqp1x/10.-Eat-Sleep-Anime-Gaming-Repeat-Live.wav?rlkey=r8u1r8f5ym9dz24afzns6255x&st=nm68ne5m&raw=1"
+  ]
+},
+ 
+  "memorial": {
+  title: "Memorial",
+  artist: "ToxicMyc",
+  cover: findImagePath("memorial"),
+  tracks: [
+    "Bloodchant",
+    "Monolith",
+    "AMOK",
+    "Hollow Doll",
+    "Morra (feat. Jenny Love)",
+    "Memorial",
+    "Lost Footsteps",
+    "Standing Strong",
+    "Extinct"
+  ],
+  links: [
+    "https://www.dropbox.com/scl/fi/t263bql4pa4tntc134nyf/1.-Bloodchant.wav?rlkey=ow5y54t7v58pcdcck5ejjd506&st=ru81068b&raw=1",
+    "https://www.dropbox.com/scl/fi/47dhkmjzp4aq607fo1sku/2.-Monolith.wav?rlkey=622j0qia0hq4dklx2yp19669o&st=tghdelc0&raw=1",
+    "https://www.dropbox.com/scl/fi/qywvn2ae9857po2x5kjad/3.-AMOK.wav?rlkey=2l1m6kg8bjadydmpyx483k0fy&st=tp176gjm&raw=1",
+    "https://www.dropbox.com/scl/fi/55qxhvj2ggj24aa4vlypp/4.-Hollow-Doll.wav?rlkey=mox4nxlyif1pvjrx251w86qrq&st=9ps056p1&raw=1",
+    "https://www.dropbox.com/scl/fi/dzre3p7l45luauxf5yrpd/5-Morra.wav?rlkey=lvlg7d9tywmtlgz1sgvdb4h4z&st=xvw1h2tm&raw=1",
+    "https://www.dropbox.com/scl/fi/ynulbvzxj3s7tvd0qa4d9/6.-Memorial.wav?rlkey=lg0gdo7ab1r0pp0xtctb1x7i4&st=p10v78k6&raw=1",
+    "https://www.dropbox.com/scl/fi/gnmslubdeq0ysseyb7fd5/7.-Lost-Footsteps.wav?rlkey=x2sufx1nmx8sggwpdm28xvuae&st=dkgk3bbm&raw=1",
+    "https://www.dropbox.com/scl/fi/1volwcht1fq8d6pjtfgc2/8.-Standing-Strong.wav?rlkey=9z1zur6ivpiww2xlgsf9kurc8&st=l8cjtqfu&raw=1",
+    "https://www.dropbox.com/scl/fi/9zzldsjt72ssv95igozgk/9.-Extinct.wav?rlkey=qez9wqpqcnga65koft0zbqz7z&st=i2fedf2d&raw=1"
+  ]
+},
+
+  "sideroad": {
+  title: "Sideroad",
+  artist: "ToxicMyc",
+  cover: findImagePath("sideroad"),
+  tracks: [
+    "Unicorn Hangover",
+    "Run Like You Stole It",
+    "Dead Man’s Dancefloor",
+    "Mama Didn’t Raise a Passenger",
+    "Laundry Day Jesus",
+    "Mirrorball Rodeo",
+    "Gold Tooth Gospel",
+    "Waffle House Vortex",
+    "Morning Chicken Blues",
+    "Rooster Said Run",
+    "Left Turn at Sunday",
+    "Fire, Friends & Fried Things",
+    "Porchlight Hearts"
+  ],
+  links: [
+    "https://www.dropbox.com/scl/fi/czatpfjj0jhk5f1n8u4qu/1.-Unicorn-Hangover.wav?rlkey=ish9dduljcixrlra7k715d49b&st=a95ul1be&raw=1",
+    "https://www.dropbox.com/scl/fi/oqxlbajxapxre6qoxwjor/2.-Run-Like-You-Stole-It-1.wav?rlkey=iadoghlsam4ewylkiw6uab9h1&st=poshbwhx&raw=1",
+    "https://www.dropbox.com/scl/fi/cj4jkddhpdm0m6xi615e9/3.-Dead-Man-s-Dancefloor.wav?rlkey=dw0cmxpyg3dun4a2q8vb36ol0&st=p80dmyjz&raw=1",
+    "https://www.dropbox.com/scl/fi/2fr4n2x63brsizcnurswr/4.-Mama-Didn-t-Raise-a-Passenger-1.wav?rlkey=3mit35b9envhp18sdj1pdsql9&st=3po44qvn&raw=1",
+    "https://www.dropbox.com/scl/fi/jitbp0j9wrquqf9ni1fpu/5.-Laundry-Day-Jesus.wav?rlkey=ggyfqlellulbkpljusfwlzr79&st=j1q37oos&raw=1",
+    "https://www.dropbox.com/scl/fi/b04kttuh1d78f30sxnoq0/6.-Mirrorball-Rodeo.wav?rlkey=kmm2jnoji5i2tjfibhr0a3zwu&st=5em27ek2&raw=1",
+    "https://www.dropbox.com/scl/fi/jh2tqefny5igwpmvrd1ef/7.-Gold-Tooth-Gospel-1.wav?rlkey=xnyc0buzl7430n5k5xrtohe7e&st=9ektjryw&raw=1",
+    "https://www.dropbox.com/scl/fi/vdpwct76kroq6s9xmkjeh/8.-Waffle-House-Vortex.wav?rlkey=0kt22qtnwcg8x1s7m3vbdwppq&st=zwc9el7o&raw=1",
+    "https://www.dropbox.com/scl/fi/w4llabnqcz95l3whczmdi/9.-Morning-Chicken-Blues-1.wav?rlkey=3p603pnnsiylxc2m7idhosiv1&st=jzxnda5r&raw=1",
+    "https://www.dropbox.com/scl/fi/g991oxt43vvezpczuaw4t/10.-Rooster-Said-Run-1.wav?rlkey=mlwjo6iwiac6lmv9qz96vne4j&st=nkksggvt&raw=1",
+    "https://www.dropbox.com/scl/fi/9bue2vzi407pvvo5y5cxu/11.-Left-Turn-at-Sunday-1.wav?rlkey=3vy7irgsqt3takcx0arfx6hg7&st=dkaihfil&raw=1",
+    "https://www.dropbox.com/scl/fi/yj0csq3i2c284heqkiu1k/12.-Fire-Friends-Fried-Things-1.wav?rlkey=cu2n5wwvszoqmniojx6hijn55&st=0d7bx64i&raw=1",
+    "https://www.dropbox.com/scl/fi/vc6crimngyk1bshtlzyaw/13.-Porchlight-Hearts-1.wav?rlkey=c5diyaln9upbwuk7qwa32stir&st=l0tbvm4p&raw=1"
+  ]
+},
+
+ "dominio": {
+  title: "Dominio",
+  artist: "ToxicMyc",
+  cover: findImagePath("dominio"),
+  tracks: [
+    "Alien",
+    "Parasite",
+    "Midnight Signal",
+    "Psychedelic",
+    "Perfect Spectrum",
+    "Addicted to You",
+    "Dominio",
+    "Sirens Call",
+    "ILLUMINATI",
+    "Goddess",
+    "Raven",
+    "LoveVirus",
+    "Heads will Roll",
+    "High (Piano)"
+  ],
+  links: [
+    "https://www.dropbox.com/scl/fi/47hiwz5a2yra44bip0wdb/1.-Alien.wav?rlkey=3n73rzyammvgvzq4nthrhu1lz&st=iu3jlyux&raw=1",
+    "https://www.dropbox.com/scl/fi/clkm093664dhzev446lxq/2.-Parasite.wav?rlkey=1vyyx80zppoeb7oec518577l0&st=l99206w4&raw=1",
+    "https://www.dropbox.com/scl/fi/xr0q0qtltsadkmh9fbwbs/3.-Midnight-Signal.wav?rlkey=sevhkugjiw82z6nk7l8vq4qm5&st=5n0luu1k&raw=1",
+    "https://www.dropbox.com/scl/fi/wbqevfh1b12i0soffbv8z/4.-Psychedelic.wav?rlkey=bz9xbclmrw3tyzrzvm88xxvxb&st=bemrlt7c&raw=1",
+    "https://www.dropbox.com/scl/fi/zikbum7j9856uqi7w1nsj/5.-Perfect-Spectrum.wav?rlkey=67ulu9cwf8e8zmlibbswbbs5z&st=rhkryqcf&raw=1",
+    "https://www.dropbox.com/scl/fi/q9h88nb3prmqgrwov8h74/6.-Addicted-to-You.wav?rlkey=kmiufpobms2qcmipub766z9sc&st=bvkxpwwx&raw=1",
+    "https://www.dropbox.com/scl/fi/o95x7a1tch8helu9cneaw/7.-Dominio.wav?rlkey=0gfjssu8029qymf5q5pn9fova&st=b5gmtsdr&raw=1",
+    "https://www.dropbox.com/scl/fi/whslnndewuydvc5tngwwd/8.-Sirens-Call.wav?rlkey=7u9w99x40aa721r1erggojopx&st=qflmvmro&raw=1",
+    "https://www.dropbox.com/scl/fi/nm9hws3msl2ahv1rzqm4b/9.-ILLUMINATI.wav?rlkey=8q4ezfen4popyzbm8n79kwql7&st=ns2eaud5&raw=1",
+    "https://www.dropbox.com/scl/fi/50ou84nqhyms4xa9xfdrf/10.-Goddess.wav?rlkey=y4s6fnfo58uoiqabj66oybuxo&st=xf3gihnw&raw=1",
+    "https://www.dropbox.com/scl/fi/zjevhpbadmo3kqrw6rsd1/11.-Raven.wav?rlkey=khkjpa70ri5d9vwyrkvktp75k&st=of1ma1bj&raw=1",
+    "https://www.dropbox.com/scl/fi/rowruorlaru6bhazn689d/12.-LoveVirus.wav?rlkey=upui24bgd27qh6culiqrr0b59&st=t5af1q4j&raw=1",
+    "https://www.dropbox.com/scl/fi/aqxdm0onfrpqx76f06dqi/13.-Heads-will-Roll.wav?rlkey=78kffx4qt9tfpcrkw574d06wg&st=pcfq4p01&raw=1",
+    "https://www.dropbox.com/scl/fi/gwx290owa2zag3iaf08gu/14.-High.wav?rlkey=wisyndj5pwmfvcij9n17r9y9v&st=akvt54ng&raw=1"
+  ]
+},
+
+"northern_lights": {
+  title: "Northern Lights",
+  artist: "ToxicMyc",
+  cover: findImagePath("northern_lights"),
+  christmas: true,
+  tracks: [
+    "Christmas Fever",
+    "North Star",
+    "Christmas Is Home",
+    "Gingerbread Hearts",
+    "Northern Lights",
+    "A Mothers Christmas",
+    "Santa with Sunglasses",
+    "All Wrapped Up",
+    "GRINCH",
+    "Magic In The Air",
+    "Evergreen Love",
+    "The Sound of Snow"
+  ],
+  links: [
+    "https://www.dropbox.com/scl/fi/gri5aye1bfs89me1n5huu/1.Christmas-Fever.wav?rlkey=sv5wdyqv5h8du84m6sd5xm2il&st=xmw3bvpe&raw=1",
+    "https://www.dropbox.com/scl/fi/uaqjsn4z2qwobzhhnhqzz/2.-North-Star.wav?rlkey=0ebujd3xk7gsyjffa9znsik55&st=vqph31r9&raw=1",
+    "https://www.dropbox.com/scl/fi/9ygmjkk2e5sz26fpi73os/3.-Christmas-Is-Home.wav?rlkey=11uxkt80ejol2xsxu72gfranp&st=piqmvuen&raw=1",
+    "https://www.dropbox.com/scl/fi/rm5q96qfyr6i3pl3t0uyl/4.-GINGERBREAD-HEARTS.wav?rlkey=rv6zz9rrwsy5ec3ismjt4kudd&st=del1065h&raw=1",
+    "https://www.dropbox.com/scl/fi/f5n88y1u9fp4gvaftljwz/5.-Northern-Lights.wav?rlkey=acxjtij1w8ly4u99sbjo4ok9q&st=siubmy11&raw=1",
+    "https://www.dropbox.com/scl/fi/qnybe5b36a6e7po52wt7n/6.-A-Mothers-Christmas.wav?rlkey=hf8noq2gy7md4q1lk19weqp3b&st=58rmkzxq&raw=1",
+    "https://www.dropbox.com/scl/fi/7gsk765crbsdk8ty4nzm3/7.-Santa-with-Sunglasses.wav?rlkey=pib1jes1adia9s5keeva03s1g&st=eb8l9ajn&raw=1",
+    "https://www.dropbox.com/scl/fi/d1c4s6d1l8bei3en1bd8z/8.-All-Wrapped-Up.wav?rlkey=8xsnzbuv9es6lkmc9kdpgoach&st=kcxugak3&raw=1",
+    "https://www.dropbox.com/scl/fi/qwlduf1wg664msw5wj8b7/9.-GRINCH.wav?rlkey=i2e2oyifnhx76amcqk5n86d7g&st=txg46e8j&raw=1",
+    "https://www.dropbox.com/scl/fi/48szkx4rpq652ob05if4z/10.-Magic-In-The-Air.wav?rlkey=o02ebb5xhhygy7nb0uqrb4ve4&st=nsjcxara&raw=1",
+    "https://www.dropbox.com/scl/fi/4x66inltjigamhmkm2xg9/11.-Evergreen-Love.wav?rlkey=ra548tr8wia0wksdg0rhla6ha&st=s2nz2vo3&raw=1",
+    "https://www.dropbox.com/scl/fi/t3gtlo0fca3erzkyuyx2e/12.-The-Sound-of-Snow.wav?rlkey=561bgep8jr0oa5ygwamednlzo&st=z3e62qlt&raw=1"
+  ]
+},
+};
+
+const singles = [
+  {
+    id: "stand_with_me",
+    title: "Stand With Me",
+    artist: "ToxicMyc",
+    cover: findImagePath("stand_with_me"),
+    link: "https://www.dropbox.com/scl/fi/ew39wffqnwfw1zo65kgbh/STAND-WITH-ME.wav?rlkey=ap5ikb1uo7zxovevohophettv&st=ekbzp86e&raw=1"
+  },
+  {
+    id: "made_for_you",
+    title: "Made For You",
+    artist: "ToxicMyc",
+    cover: findImagePath("made_for_you"),
+    link: "https://www.dropbox.com/scl/fi/xn4uq5ibxb69hpmuki689/Made-For-You.wav?rlkey=k63zviamb1v4ztokjnwaq7p8z&st=ptilbmnj&raw=1"
+  },
+  {
+    id: "heaven_down",
+    title: "Heaven Down",
+    artist: "ToxicMyc",
+    cover: findImagePath("heaven_down"),
+    link: "https://www.dropbox.com/scl/fi/trc9u54z1qsn8hnpcmj4k/Heaven-Down-1.wav?rlkey=5dd6pyn5wez7uy77959ftalfj&st=k8wz5n5d&raw=1"
+  }
+];
+
+const albumGrid = document.getElementById("albumGrid");
+const singleGrid = document.getElementById("singleGrid");
+
+// === ALBEN ANZEIGEN ===
+Object.keys(albums).forEach(key => {
+  const a = albums[key];
+  const div = document.createElement("div");
+  div.className = "album";
+  div.innerHTML = `<img src="${a.cover}"><p>${a.title}</p>`;
+  div.addEventListener("click", () => openAlbum(key));
+  albumGrid.appendChild(div);
+});
+
+// === FAVORITEN-ALBUM ===
+const favDiv = document.createElement("div");
+favDiv.className = "album";
+favDiv.innerHTML = `
+  <img src="favorite.jpg">
+  <p>★ My Favorites</p>
+`;
+favDiv.addEventListener("click", () => openFavoritesAlbum());
+albumGrid.appendChild(favDiv);
+
+const favoritesGrid = document.getElementById("favoritesGrid");
+
+// Favoriten-Album erstellen (wird dynamisch befüllt)
+function renderFavoritesAlbum() {
+  favoritesGrid.innerHTML = ""; // alles leeren
+
+  if (favoriteSongs.length === 0) {
+    favoritesGrid.innerHTML = `<p style="opacity:0.7;">Noch keine Songs markiert ⭐</p>`;
+    return;
+  }
+
+  const div = document.createElement("div");
+  div.className = "album";
+  div.innerHTML = `
+    <img src="favorite.jpg">
+    <p>My Favorites (${favoriteSongs.length})</p>
+  `;
+  div.addEventListener("click", () => openFavoritesAlbum());
+  favoritesGrid.appendChild(div);
+}
+
+function openFavoritesAlbum() {
+  // Favoriten in aktuelles Album umwandeln
+  currentAlbum = {
+    title: "My Favorites",
+    artist: "ToxicMyc",
+    cover: "favorite.jpg",
+    tracks: favoriteSongs,
+    links: favoriteSongs.map(name => findLinkByTitle(name)).filter(l => l !== "#")
+  };
+
+  // Wenn keine Songs drin sind, Nachricht anzeigen
+  if (currentAlbum.tracks.length === 0 || currentAlbum.links.length === 0) {
+    albumView.innerHTML = `
+      <div class="album-container">
+        <button class="back-btn" onclick="closeAlbum()">⬅ Zurück</button>
+        <img src="${currentAlbum.cover}" class="album-cover">
+        <div class="album-title">${currentAlbum.title}</div>
+        <p style="opacity:0.7;">Keine Songs markiert oder keine gültigen Links gefunden.</p>
+      </div>`;
+    hub.style.display = "none";
+    albumView.style.display = "flex";
+    albumView.className = "";
+    return;
+  }
+
+  // Anzeige des Favoriten-Albums mit Tracks
+  albumView.innerHTML = `
+    <div class="album-container">
+      <button class="back-btn" onclick="closeAlbum()">⬅ Zurück</button>
+      <img src="${currentAlbum.cover}" class="album-cover">
+      <div class="album-title">${currentAlbum.title}</div>
+      <div class="album-artist">${currentAlbum.artist}</div>
+      <div class="album-buttons">
+        <button onclick="playAlbum()">▶ Wiedergabe</button>
+        <button onclick="shuffleAlbum()">🔀 Zufällig</button>
+      </div>
+      <div class="tracklist">
+        ${currentAlbum.tracks.map((t,i)=>`
+          <div class='track' onclick='playTrack(${i})'>
+            ${i+1}. ${t}
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  hub.style.display = "none";
+  albumView.style.display = "flex";
+  albumView.className = "";
+  albumView.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+function findLinkByTitle(title) {
+  // Suche Song-Link mit unscharfem Vergleich
+  const normalize = str => str.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  const target = normalize(title);
+
+  for (const key of Object.keys(albums)) {
+    const album = albums[key];
+    if (!album.tracks || !album.links) continue;
+
+    for (let i = 0; i < album.tracks.length; i++) {
+      const trackNorm = normalize(album.tracks[i]);
+      if (trackNorm === target || trackNorm.includes(target) || target.includes(trackNorm)) {
+        return album.links[i];
+      }
+    }
+  }
+
+  return "#";
+}
+
+// Favoriten-Grid beim Laden aktualisieren
+document.addEventListener("DOMContentLoaded", renderFavoritesAlbum);
+
+
+singles.forEach(s => {
+  const div = document.createElement("div");
+  div.className = "album";
+  div.innerHTML = `<img src="${findImagePath(s.id)}"><p>${s.title}</p>`;
+  div.addEventListener("click", () => playSingle(s));
+  singleGrid.appendChild(div);
+});
+
+let audio = new Audio();
+let currentAlbum = null;
+let currentTrack = 0;
+const mini = document.getElementById("miniPlayer");
+const miniCover = document.getElementById("miniCover");
+const miniTitle = document.getElementById("miniTitle");
+const miniArtist = document.getElementById("miniArtist");
+const playPause = document.getElementById("playPause");
+const progressBar = document.getElementById("progressBar");
+
+function openAlbum(id) {
+updateStarStates();
+  const a = albums[id];
+  currentAlbum = a;
+
+  albumView.innerHTML = `
+    <div class="album-container">
+      <button class="back-btn" onclick="closeAlbum()">⬅ Zurück</button>
+      <img src="${a.cover}" class="album-cover">
+      <div class="album-title">${a.title}</div>
+      <div class="album-artist">${a.artist}</div>
+      <div class="album-buttons">
+        <button onclick="playAlbum()">▶ Wiedergabe</button>
+        <button onclick="shuffleAlbum()">🔀 Zufällig</button>
+      </div>
+      <div class="tracklist">
+  ${a.tracks.map((t,i)=>
+    `<div class='track' onclick='playTrack(${i})'>
+      ${i+1}. ${t}
+      <span class='star' onclick='toggleFavorite(event)'>⭐</span>
+    </div>`
+  ).join('')}
+</div>
+
+    </div>`;
+
+  hub.style.display = "none";
+  albumView.style.display = "flex";
+  albumView.className = a.christmas ? "christmas-theme" : "";
+  albumView.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+// === FAVORITES PLAYLIST FUNKTION ===
+function openFavorites() {
+  albumView.innerHTML = `
+    <div class="album-container">
+      <button class="back-btn" onclick="closeAlbum()">⬅ Zurück</button>
+      <img src="favorite.jpg" class="album-cover">
+      <div class="album-title">★ My Favorites</div>
+      <div class="album-artist">ToxicMyc</div>
+      <div class="tracklist" id="favoritesList">
+        <p style="opacity:0.7;">Keine Favoriten hinzugefügt.</p>
+      </div>
+    </div>
+  `;
+
+  hub.style.display = "none";
+  albumView.style.display = "flex";
+  albumView.className = "";
+  albumView.scrollTo({ top: 0, behavior: "smooth" });
+updateFavoritesList();
+}
+
+
+function closeAlbum() {
+  albumView.style.display = "none";
+  hub.style.display = "flex";
+  albumView.className = "";
+}
+
+function playTrack(i) {
+  const a = currentAlbum;
+  currentTrack = i;
+
+  // Wenn es keine gültigen Links gibt, abbrechen
+  if (!a || !a.links || !a.links[i]) {
+    console.warn("Kein Song-Link gefunden für Track:", i);
+    return;
+  }
+
+  const title = a.tracks[i];
+  const link = a.links[i];
+
+  audio.src = link;
+  audio.play();
+
+  miniCover.src = a.cover;
+  miniTitle.textContent = title;
+  miniArtist.textContent = a.artist;
+  mini.classList.add("active");
+  playPause.textContent = "⏸";
+}
+function playAlbum(){ playTrack(0); }
+
+function shuffleAlbum(){
+  const a = currentAlbum;
+  playTrack(Math.floor(Math.random() * a.tracks.length));
+}
+
+function playSingle(s) {
+  if (!s.link) {
+    alert("Kein Song-Link für " + s.title);
+    return;
+  }
+  audio.src = s.link;
+  audio.play();
+
+  miniCover.src = s.cover || findImagePath(s.id);
+  miniTitle.textContent = s.title;
+  miniArtist.textContent = s.artist || "ToxicMyc";
+  mini.classList.add("active");
+  playPause.textContent = "⏸";
+}
+
+playPause.addEventListener("click", () => {
+  if (audio.paused) {
+    audio.play();
+    playPause.textContent = "⏸";
+  } else {
+    audio.pause();
+    playPause.textContent = "▶";
+  }
+});
+
+audio.addEventListener("timeupdate", () => {
+  if (audio.duration) {
+    progressBar.style.width = ((audio.currentTime / audio.duration) * 100) + "%";
+  }
+});
+
+audio.addEventListener("ended", () => {
+  if (!currentAlbum) return;
+
+  // 🔁 Wenn der Repeat-Knopf aktiv ist → denselben Song wiederholen
+  if (window.repeatModeActive) {
+    playTrack(currentTrack);
+    return;
+  }
+
+  // 🔀 Wenn Shuffle aktiv ist → zufälligen Song abspielen
+  if (typeof shuffleMode !== "undefined" && shuffleMode) {
+    currentTrack = Math.floor(Math.random() * currentAlbum.tracks.length);
+    playTrack(currentTrack);
+    return;
+  }
+
+  // Wenn letzter Song erreicht ist → Album wieder von vorne starten
+  if (currentTrack >= currentAlbum.tracks.length - 1) {
+    currentTrack = 0;
+    playTrack(currentTrack);
+  } else {
+    // Sonst nächsten Song abspielen
+    currentTrack++;
+    playTrack(currentTrack);
+  }
+});
+</script>
+
+<!-- === BLOCK 5: FULLSCREEN PLAYER === -->
+<div id="nowPlayingOverlay" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at center, rgba(10,10,20,0.96), rgba(0,0,0,0.98));
+  backdrop-filter:blur(12px);
+  color:#fff;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  z-index:999;
+  transition:opacity 0.4s ease;">
+  
+  <button id="closeNowPlaying" style="
+    position:absolute;
+    top:20px; right:20px;
+    background:none;
+    border:2px solid #00ffff;
+    color:#00ffff;
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:bold;">✕</button>
+
+  <div id="visualizerCircle" style="
+    width:320px; height:320px;
+    border-radius:50%;
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, #ff007f55, #00ffff22);
+    animation:pulseGlow 3s infinite alternate;
+    z-index:0;"></div>
+
+  <img id="npCover" src="" style="
+    width:260px;
+    border-radius:20px;
+    box-shadow:0 0 25px #ff007f;
+    margin-bottom:25px;
+    position:relative;
+    z-index:2;
+    opacity:1;
+    transition:opacity 0.4s ease;">
+
+  <div id="npTitle" style="font-size:1.3rem;font-weight:bold;margin-bottom:5px;z-index:2;"></div>
+  <div id="npArtist" style="font-size:1rem;color:#ccc;margin-bottom:25px;z-index:2;"></div>
+
+  <div style="display:flex;gap:25px;z-index:2;">
+    <button class="np-btn" id="npPrev">⏮</button>
+    <button class="np-btn" id="npShuffle">🔀</button>
+    <button class="np-btn" id="npPlayPause">⏸</button>
+    <button class="np-btn" id="npRepeat">🔁</button>
+    <button class="np-btn" id="npNext">⏭</button>
+  </div>
+</div>
+
+<style>
+@keyframes pulseGlow {
+  from { transform:translate(-50%,-50%) scale(0.9); opacity:0.6; }
+  to { transform:translate(-50%,-50%) scale(1.1); opacity:1; }
+}
+.np-btn {
+  font-size:1.8rem;
+  border:none;
+  background:none;
+  color:#fff;
+  cursor:pointer;
+  transition:0.3s;
+}
+.np-btn:hover { color:#00ffff; transform:scale(1.25); }
+.np-btn.active {
+  color:#00ffff;
+  text-shadow:0 0 15px #00ffff, 0 0 25px #00ffff;
+  box-shadow:0 0 20px #00ffff inset;
+  border-radius:50%;
+  padding:6px;
+  transform:scale(1.15);
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const overlay = document.getElementById("nowPlayingOverlay");
+  const npCover = document.getElementById("npCover");
+  const npTitle = document.getElementById("npTitle");
+  const npArtist = document.getElementById("npArtist");
+  const npPrev = document.getElementById("npPrev");
+  const npNext = document.getElementById("npNext");
+  const npShuffle = document.getElementById("npShuffle");
+  const npRepeat = document.getElementById("npRepeat");
+  const npPlayPause = document.getElementById("npPlayPause");
+  const closeNowPlaying = document.getElementById("closeNowPlaying");
+  const miniPlayer = document.getElementById("miniPlayer");
+
+  let shuffleMode = false;
+  let repeatMode = false;
+
+  function fadeText(element, newText) {
+    element.style.opacity = 0;
+    setTimeout(() => {
+      element.textContent = newText;
+      element.style.opacity = 1;
+    }, 200);
+  }
+
+  function updateUIAfterTrackChange() {
+    const a = currentAlbum;
+    if (!a) return;
+    const title = a.tracks[currentTrack];
+    fadeText(npTitle, title);
+    fadeText(npArtist, a.artist);
+    fadeText(miniTitle, title);
+    fadeText(miniArtist, a.artist);
+    npCover.style.opacity = 0;
+    setTimeout(() => {
+      npCover.src = a.cover;
+      miniCover.src = a.cover;
+      npCover.style.opacity = 1;
+    }, 250);
+  }
+
+  miniPlayer.addEventListener("click", (e) => {
+    if (e.target.id === "playPause") return;
+    npCover.src = miniCover.src;
+    npTitle.textContent = miniTitle.textContent;
+    npArtist.textContent = miniArtist.textContent;
+    overlay.style.display = "flex";
+    setTimeout(() => overlay.style.opacity = "1", 50);
+  });
+
+  closeNowPlaying.addEventListener("click", () => {
+    overlay.style.opacity = "0";
+    setTimeout(() => overlay.style.display = "none", 300);
+  });
+
+  npShuffle.addEventListener("click", () => {
+    shuffleMode = !shuffleMode;
+    npShuffle.classList.toggle("active", shuffleMode);
+  });
+
+  npRepeat.addEventListener("click", () => {
+  window.repeatModeActive = !window.repeatModeActive; // Zustand global speichern
+  npRepeat.classList.toggle("active", window.repeatModeActive);
+});
+
+  npPlayPause.addEventListener("click", () => {
+    if (audio.paused) {
+      audio.play();
+      npPlayPause.textContent = "⏸";
+      playPause.textContent = "⏸";
+    } else {
+      audio.pause();
+      npPlayPause.textContent = "▶";
+      playPause.textContent = "▶";
+    }
+  });
+
+  npNext.addEventListener("click", () => {
+    if (!currentAlbum) return;
+    if (shuffleMode)
+      currentTrack = Math.floor(Math.random() * currentAlbum.tracks.length);
+    else
+      currentTrack = (currentTrack + 1) % currentAlbum.tracks.length;
+    updateUIAfterTrackChange();
+    playTrack(currentTrack);
+  });
+
+  npPrev.addEventListener("click", () => {
+    if (!currentAlbum) return;
+    currentTrack = (currentTrack - 1 + currentAlbum.tracks.length) % currentAlbum.tracks.length;
+    updateUIAfterTrackChange();
+    playTrack(currentTrack);
+  });
+
+ });
+</script>
+
+<!-- Fortschrittsanzeige (Block 7) -->
+<div id="fsProgressWrapper">
+  <div id="fsProgressContainer"><div id="fsProgressBar"></div></div>
+  <div id="fsTimeDisplay">
+    <span id="fsCurrentTime">0:00</span>
+    <span id="fsTotalTime">0:00</span>
+  </div>
+</div>
+
+<style>
+#fsProgressWrapper {
+  display: none;
+  position: absolute;
+  bottom: 45px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  max-width: 480px;
+  text-align: center;
+  z-index: 9999;
+}
+#fsProgressContainer {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+#fsProgressBar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ff007f, #00ffff);
+  transition: width 0.1s linear;
+  box-shadow: 0 0 12px #00ffff;
+}
+#fsTimeDisplay {
+  display: flex;
+  justify-content: space-between;
+  color: #ccc;
+  font-size: 0.85rem;
+  font-family: 'Orbitron', sans-serif;
+}
+</style>
+
+<script>
+const fsProgressWrapper = document.getElementById("fsProgressWrapper");
+const fsProgressContainer = document.getElementById("fsProgressContainer");
+const fsProgressBar = document.getElementById("fsProgressBar");
+const fsCurrentTime = document.getElementById("fsCurrentTime");
+const fsTotalTime = document.getElementById("fsTotalTime");
+const nowPlayingOverlay = document.getElementById("nowPlayingOverlay");
+
+let isDragging = false;
+
+function formatTime(seconds) {
+  if (isNaN(seconds) || seconds < 0) return "0:00";
+  const minutes = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${minutes}:${secs < 10 ? "0" : ""}${secs}`;
+}
+
+const observer = new MutationObserver(() => {
+  const visible = nowPlayingOverlay.style.display === "flex";
+  fsProgressWrapper.style.display = visible ? "block" : "none";
+});
+observer.observe(nowPlayingOverlay, { attributes: true, attributeFilter: ['style'] });
+
+audio.addEventListener("timeupdate", () => {
+  if (!isDragging && audio.duration) {
+    fsCurrentTime.textContent = formatTime(audio.currentTime);
+    fsTotalTime.textContent = formatTime(audio.duration);
+    fsProgressBar.style.width = (audio.currentTime / audio.duration) * 100 + "%";
+  }
+});
+
+fsProgressContainer.addEventListener("mousedown", e => {
+  if (!audio.duration) return;
+  const rect = fsProgressContainer.getBoundingClientRect();
+  const pos = (e.clientX - rect.left) / rect.width;
+  audio.currentTime = pos * audio.duration;
+});
+
+// === FAVORITE STAR FUNCTION (stabil & abspielbar) ===
+let favoriteSongs = JSON.parse(localStorage.getItem("favoriteSongs") || "[]");
+
+function toggleFavorite(event) {
+  event.stopPropagation();
+  const star = event.target;
+  const trackName = star.parentElement.textContent
+    .replace("⭐", "")
+    .trim();
+
+  // Umschalten des Sterns
+  const isActive = star.classList.toggle("active");
+
+  if (isActive) {
+    if (!favoriteSongs.includes(trackName)) {
+      favoriteSongs.push(trackName);
+    }
+  } else {
+    favoriteSongs = favoriteSongs.filter(t => t !== trackName);
+  }
+
+  // Speichern im LocalStorage
+  localStorage.setItem("favoriteSongs", JSON.stringify(favoriteSongs));
+
+  // Favoriten-Ansicht aktualisieren
+  renderFavoritesAlbum();
+
+  // Falls gerade das Favoriten-Album geöffnet ist → neu laden
+  if (albumView.innerHTML.includes("My Favorites")) {
+    openFavoritesAlbum();
+  }
+}
+
+function renderFavoritesAlbum() {
+  // Prüfen ob das Favoriten-Album sichtbar ist
+  const favAlbum = document.querySelector(".album p:contains('My Favorites')");
+  if (!favAlbum) return;
+  
+  if (favoriteSongs.length === 0) {
+    favAlbum.innerHTML = `My Favorites (0)`;
+  } else {
+    favAlbum.innerHTML = `My Favorites (${favoriteSongs.length})`;
+  }
+}
+
+function openFavoritesAlbum() {
+  currentAlbum = {
+    title: "My Favorites",
+    artist: "ToxicMyc",
+    cover: "favorite.jpg",
+    tracks: favoriteSongs,
+    links: favoriteSongs.map(name => findLinkByTitle(name))
+  };
+
+  if (currentAlbum.tracks.length === 0) {
+    albumView.innerHTML = `
+      <div class="album-container">
+        <button class="back-btn" onclick="closeAlbum()">⬅ Zurück</button>
+        <img src="${currentAlbum.cover}" class="album-cover">
+        <div class="album-title">${currentAlbum.title}</div>
+        <p style="opacity:0.7;">Keine Favoriten hinzugefügt.</p>
+      </div>`;
+    hub.style.display = "none";
+    albumView.style.display = "flex";
+    return;
+  }
+
+  albumView.innerHTML = `
+    <div class="album-container">
+      <button class="back-btn" onclick="closeAlbum()">⬅ Zurück</button>
+      <img src="${currentAlbum.cover}" class="album-cover">
+      <div class="album-title">${currentAlbum.title}</div>
+      <div class="album-artist">${currentAlbum.artist}</div>
+      <div class="album-buttons">
+        <button onclick="playAlbum()">▶ Wiedergabe</button>
+        <button onclick="shuffleAlbum()">🔀 Zufällig</button>
+      </div>
+      <div class="tracklist">
+        ${currentAlbum.tracks.map((t,i)=>
+          `<div class='track' onclick='playFavoriteTrack(${i})'>
+            ${i+1}. ${t}
+            <span class='star active' onclick='toggleFavorite(event)'>⭐</span>
+          </div>`
+        ).join('')}
+      </div>
+    </div>`;
+  
+  hub.style.display = "none";
+  albumView.style.display = "flex";
+  albumView.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function playFavoriteTrack(i) {
+  const trackName = favoriteSongs[i];
+  const link = findLinkByTitle(trackName);
+
+  if (!link || link === "#") {
+    console.warn("Kein gültiger Link für:", trackName);
+    return;
+  }
+
+  audio.src = link;
+  audio.play();
+
+  miniCover.src = "favorite.jpg";
+  miniTitle.textContent = trackName;
+  miniArtist.textContent = "ToxicMyc";
+  mini.classList.add("active");
+  playPause.textContent = "⏸";
+}
+
+// === STAR-ZUSTAND BEI SEITENAUFRUF UND ALBEN ===
+function updateStarStates() {
+  setTimeout(() => {
+    document.querySelectorAll(".track .star").forEach(star => {
+      const trackName = star.parentElement.textContent.trim().replace("⭐", "").trim();
+      if (favoriteSongs.includes(trackName)) {
+        star.classList.add("active");
+      } else {
+        star.classList.remove("active");
+      }
+    });
+  }, 300);
+}
+
+// Beim Seitenstart alle gespeicherten Sterne aktivieren
+document.addEventListener("DOMContentLoaded", () => {
+  updateStarStates();
+});
+</script>
+</body>
+</html>
